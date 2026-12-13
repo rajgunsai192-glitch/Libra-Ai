@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libra AI | Ad & Reel Script Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['"Plus Jakarta Sans"','Inter','system-ui','sans-serif']}}}};</script>
+<style>
+body{background:#0f172a;color:#e2e8f0;font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif}
+.bg-glow{position:fixed;inset:0;z-index:-1;background:radial-gradient(600px 400px at 10% 6%,rgba(124,58,237,.28),transparent 70%),radial-gradient(700px 500px at 92% 18%,rgba(59,130,246,.22),transparent 70%),#0f172a}
+.glass{background:rgba(30,41,59,.55);border:1px solid rgba(148,163,184,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;transition:border-color .25s,box-shadow .25s}
+.glass:hover{border-color:rgba(139,92,246,.45);box-shadow:0 10px 40px -12px rgba(124,58,237,.4)}
+.field{width:100%;background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.22);border-radius:10px;padding:.62rem .8rem;color:#f1f5f9;font-size:.92rem}
+.field:focus{outline:none;border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.field option{background:#0f172a}
+.lbl{display:block;font-size:.78rem;font-weight:600;color:#94a3b8;margin:.85rem 0 .3rem}
+.btn-grad{background:linear-gradient(135deg,#7c3aed,#3b82f6);color:#fff;font-weight:700;border-radius:12px;transition:transform .2s,box-shadow .2s}
+.btn-grad:hover{transform:translateY(-2px);box-shadow:0 12px 30px -8px rgba(99,102,241,.65)}
+.btn-grad:disabled{opacity:.6;transform:none;cursor:wait}
+.btn-ghost{border:1px solid rgba(148,163,184,.28);border-radius:10px;padding:.45rem .9rem;font-size:.85rem;font-weight:600;color:#cbd5e1;transition:all .2s}
+.btn-ghost:hover{border-color:#8b5cf6;color:#fff;background:rgba(139,92,246,.12)}
+.sec{border-left:3px solid #8b5cf6;padding:.1rem 0 .1rem 1rem;margin-bottom:1.1rem}
+.sec h4{font-weight:700;font-size:.9rem;color:#c4b5fd;margin-bottom:.3rem}
+.sec p{font-size:.95rem;line-height:1.6;white-space:pre-wrap;margin:.15rem 0}
+.shot{background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.15);border-radius:12px;padding:.8rem .9rem;margin-bottom:.6rem}
+.shot b{color:#7dd3fc}.shot small{color:#94a3b8;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:#8b5cf6;animation:pl 1s infinite alternate}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes pl{to{transform:translateY(-6px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}.btn-grad,.glass{transition:none}}
+:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- Gate -->
+<div id="gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md">
+  <form id="gateForm" class="glass w-full max-w-md p-8">
+    <div class="w-12 h-12 rounded-xl btn-grad flex items-center justify-center text-xl font-extrabold mb-5">L</div>
+    <h1 class="text-2xl font-extrabold tracking-tight">Libra AI</h1>
+    <p class="text-sm text-slate-400 mt-1">Ad &amp; Reel Script Engine</p>
+    <label class="lbl mt-6" for="key">Agency Access Key</label>
+    <input id="key" type="password" autocomplete="off" required class="field" placeholder="Enter your key">
+    <div id="gateErr" class="text-sm text-rose-400 min-h-[1.25rem] mt-2" role="alert"></div>
+    <button id="gateBtn" class="btn-grad w-full py-3 mt-2" type="submit">Unlock workspace</button>
+    <p class="text-xs text-slate-500 mt-5 text-center">Access is limited to authorized agencies.</p>
+  </form>
+</div>
+
+<!-- App -->
+<div id="app" class="hidden min-h-screen flex flex-col">
+  <header class="flex items-center justify-between px-5 md:px-10 py-4 border-b border-slate-700/40">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg btn-grad flex items-center justify-center font-extrabold">L</div>
+      <div><div class="font-extrabold leading-tight">Libra AI</div><div class="text-xs text-slate-400">Ad &amp; Reel Script Engine</div></div>
+    </div>
+    <div class="flex gap-2">
+      <button id="openSet" class="btn-ghost" aria-label="Settings">Settings</button>
+      <button id="lock" class="btn-ghost">Lock</button>
+    </div>
+  </header>
+
+  <main class="flex-1 grid lg:grid-cols-[420px_1fr] gap-6 px-5 md:px-10 py-8 max-w-[1400px] w-full mx-auto">
+    <div class="flex flex-col gap-6">
+      <section class="glass p-6">
+        <h2 class="font-bold text-lg">Client &amp; Brand Brain</h2>
+        <label class="lbl" for="saved">Saved clients</label><select id="saved" class="field"></select>
+        <label class="lbl" for="brand">Brand name</label><input id="brand" class="field">
+        <label class="lbl" for="industry">Industry</label><input id="industry" class="field">
+        <label class="lbl" for="audience">Target audience</label><textarea id="audience" rows="2" class="field"></textarea>
+        <label class="lbl" for="offer">Core offer</label><textarea id="offer" rows="2" class="field"></textarea>
+        <label class="lbl" for="tone">Brand tone</label><input id="tone" class="field" placeholder="e.g. warm, family-first, simple words">
+        <label class="lbl" for="guidelines">Brand guidelines</label><textarea id="guidelines" rows="2" class="field" placeholder="Rules the script must follow"></textarea>
+        <label class="lbl" for="banned">Words never to use (comma separated)</label><input id="banned" class="field" placeholder="cheap, guaranteed, best">
+        <div class="flex gap-2 mt-4">
+          <button id="saveClient" class="btn-ghost flex-1">Save client</button>
+          <button id="delClient" class="btn-ghost">Delete</button>
+        </div>
+      </section>
+      <section class="glass p-6">
+        <h2 class="font-bold text-lg">Campaign setup</h2>
+        <label class="lbl" for="goal">Campaign goal</label><select id="goal" class="field"></select>
+        <label class="lbl" for="format">Format</label><select id="format" class="field"></select>
+        <label class="lbl" for="lang">Language</label><select id="lang" class="field"></select>
+        <label class="lbl" for="extra">Anything else (optional)</label>
+        <textarea id="extra" rows="2" class="field" placeholder="Festival, launch date, must-use line..."></textarea>
+        <button id="gen" class="btn-grad w-full py-3.5 mt-5">Generate verified script</button>
+      </section>
+    </div>
+
+    <section class="glass p-6 md:p-8 h-fit min-h-[460px]">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h2 class="font-bold text-lg">Script &amp; production plan</h2>
+        <div class="flex gap-2"><button id="copy" class="btn-ghost">Copy</button><button id="dl" class="btn-ghost">Download text</button></div>
+      </div>
+      <div id="status"></div>
+      <div id="out"><p class="text-slate-400 max-w-md leading-relaxed">Fill in the client and brand details, pick a goal and format, then generate. Every script is checked for shot timing, hook length, hashtags, banned words and language before it reaches you.</p></div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 py-6 px-4 border-t border-slate-700/40">
+    <span class="inline-block px-4 py-1.5 rounded-full border border-slate-700/60 bg-slate-900/50">Libra AI v1.0 | Developed &amp; Licensed by Raj Gunsai for Authorized Agency Use</span>
+  </footer>
+</div>
+
+<!-- Settings -->
+<div id="setWrap" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+  <div class="glass w-full max-w-md p-7">
+    <h2 class="font-bold text-lg">Settings</h2>
+    <label class="lbl" for="wurl">Worker URL</label><input id="wurl" class="field">
+    <label class="lbl" for="model">Gemini model (optional override)</label><input id="model" class="field" placeholder="leave empty for default">
+    <div class="flex gap-2 mt-6"><button id="saveSet" class="btn-grad px-5 py-2.5">Save</button><button id="closeSet" class="btn-ghost">Close</button></div>
+  </div>
+</div>
+
+<script>
+/* ---- CONFIG: check this matches your Worker (use the Visit link in Cloudflare) ---- */
+const DEFAULT_WORKER_URL = "https://libra-ai-api.rajgunsai192.workers.dev";
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const workerUrl = () => (store.get("worker",DEFAULT_WORKER_URL)||"").trim().replace(/\/$/,"");
+
+const GOALS=["Attract Premium/Status Buyers","Create Urgent Action (Limited Offer)","Build Deep Emotional Trust","Solve Customer Pain Point"];
+const FORMATS=["20-Sec High-Retention Reel","30-Sec Meta/TVC Video Ad","Static Poster Copy","Corporate Film Concept"];
+const LANGS=["Hinglish","English","Gujarati"];
+const opts=a=>a.map(k=>`<option>${k}</option>`).join("");
+$("goal").innerHTML=opts(GOALS); $("format").innerHTML=opts(FORMATS); $("lang").innerHTML=opts(LANGS);
+
+async function post(path, body){
+  const r = await fetch(workerUrl()+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  let d={}; try{ d=await r.json(); }catch(e){}
+  return {status:r.status, data:d};
+}
+
+/* ---- Gate (the Worker is the only judge of the key) ---- */
+let accessCode = sessionStorage.getItem("libra_code")||"";
+function unlock(){ $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); }
+$("gateForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const code=$("key").value.trim(), btn=$("gateBtn");
+  btn.disabled=true; btn.textContent="Checking..."; $("gateErr").textContent="";
+  try{
+    const {data}=await post("/verify",{code});
+    if(data.ok){ accessCode=code; sessionStorage.setItem("libra_code",code); unlock(); }
+    else $("gateErr").textContent="That key isn't valid. Check it with your agency admin.";
+  }catch(err){ $("gateErr").textContent="Can't reach the server. Check your internet and the Worker URL in Settings."; }
+  btn.disabled=false; btn.textContent="Unlock workspace";
+});
+$("lock").onclick=()=>{ sessionStorage.removeItem("libra_code"); location.reload(); };
+if(accessCode) unlock();
+
+/* ---- Clients ---- */
+let clients=store.get("clients",[]), activeId=store.get("active",null);
+const FIELDS=["brand","industry","audience","offer","tone","guidelines","banned"];
+function renderClients(){
+  $("saved").innerHTML='<option value="">New client</option>'+clients.map(c=>`<option value="${c.id}">${esc(c.brand)}</option>`).join("");
+  $("saved").value=activeId||"";
+  const c=clients.find(x=>x.id===activeId)||{};
+  FIELDS.forEach(k=>$(k).value=c[k]||"");
+}
+$("saved").onchange=e=>{ activeId=e.target.value||null; store.set("active",activeId); renderClients(); };
+$("saveClient").onclick=()=>{
+  if(!$("brand").value.trim()) return toast("Add a brand name first");
+  const d={}; FIELDS.forEach(k=>d[k]=$(k).value.trim());
+  if(activeId) Object.assign(clients.find(c=>c.id===activeId),d); else { activeId="c"+Date.now(); clients.push({id:activeId,...d}); }
+  store.set("clients",clients); store.set("active",activeId); renderClients(); toast("Client saved");
+};
+$("delClient").onclick=()=>{
+  if(!activeId||!confirm("Delete this client?")) return;
+  clients=clients.filter(c=>c.id!==activeId); activeId=null;
+  store.set("clients",clients); store.set("active",null); renderClients(); toast("Client deleted");
+};
+renderClients();
+
+/* ---- Settings ---- */
+$("openSet").onclick=()=>{ $("wurl").value=store.get("worker",DEFAULT_WORKER_URL); $("model").value=store.get("model",""); $("setWrap").classList.remove("hidden"); };
+$("closeSet").onclick=()=>$("setWrap").classList.add("hidden");
+$("saveSet").onclick=()=>{ store.set("worker",$("wurl").value.trim()); store.set("model",$("model").value.trim()); $("setWrap").classList.add("hidden"); toast("Settings saved"); };
+
+/* ---- Generate ---- */
+let lastPlan=null;
+function plainText(p){
+  let t=`HOOK\n${p.hook}\n\nSHOTS\n`;
+  p.shots.forEach((s,i)=>{ t+=`${i+1}. [${s.seconds}s] ${s.visual}\n   Dialogue: ${s.dialogue}\n   On-screen: ${s.on_screen_text}\n   Lighting: ${s.lighting}\n`; });
+  t+=`\nCAST\n`+p.cast.map(c=>`- ${c.role}: ${c.look}`).join("\n");
+  t+=`\n\nCOSTUME & GETUP\n${p.costume}\n\nCTA\n${p.cta}\n\nCAPTION\n${p.caption}\n`;
+  return t;
+}
+function render(p, checks){
+  const total=p.shots.reduce((a,s)=>a+(+s.seconds||0),0);
+  const shots=p.shots.map((s,i)=>`<div class="shot"><div class="mb-1"><b>Shot ${i+1}</b> <small>${s.seconds}s</small></div>
+    <p class="text-sm"><small>Visual</small> ${esc(s.visual)}</p>
+    ${s.dialogue?`<p class="text-sm mt-1"><small>Dialogue</small> ${esc(s.dialogue)}</p>`:""}
+    ${s.on_screen_text?`<p class="text-sm mt-1"><small>On-screen</small> ${esc(s.on_screen_text)}</p>`:""}
+    <p class="text-sm mt-1"><small>Lighting</small> ${esc(s.lighting)}</p></div>`).join("");
+  const sec=(h,b)=>`<div class="sec"><h4>${h}</h4><p>${esc(b)}</p></div>`;
+  return `<div class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-3 py-1 mb-5">Verified: timing, hook, hashtags, banned words and language passed${checks&&checks.attempts>1?` (attempt ${checks.attempts})`:""}</div>
+    ${sec("Hook (0-3s)",p.hook)}
+    <div class="sec"><h4>Shots${total?` &middot; ${total}s total`:""}</h4>${shots}</div>
+    <div class="sec"><h4>Cast</h4>${p.cast.map(c=>`<p><b>${esc(c.role)}:</b> ${esc(c.look)}</p>`).join("")}</div>
+    ${sec("Costume & getup",p.costume)}${sec("Call to action",p.cta)}${sec("Caption",p.caption)}`;
+}
+$("gen").onclick=async()=>{
+  if(!$("brand").value.trim()) return toast("Add a brand name first");
+  const b=$("gen"); b.disabled=true; b.textContent="Writing and checking...";
+  $("status").innerHTML='<div class="flex gap-1.5 items-center text-slate-400 text-sm mb-4"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="ml-2">Writing, then checking every detail. This can take up to a minute.</span></div>';
+  const client={brand:$("brand").value.trim(),industry:$("industry").value.trim(),audience:$("audience").value.trim(),offer:$("offer").value.trim(),tone:$("tone").value.trim(),guidelines:$("guidelines").value.trim(),
+    banned_words:$("banned").value.split(",").map(s=>s.trim()).filter(Boolean)};
+  try{
+    const {status,data}=await post("/generate",{code:accessCode,client,goal:$("goal").value,format:$("format").value,language:$("lang").value,extra:$("extra").value.trim(),model:store.get("model","")});
+    if(status===200&&data.plan){ lastPlan=data.plan; $("out").innerHTML=render(data.plan,data.checks); $("status").innerHTML=""; }
+    else if(status===401){ $("status").innerHTML='<div class="text-rose-400 text-sm mb-4">Your access key is no longer valid. Lock and sign in again.</div>'; }
+    else if(status===422){ $("status").innerHTML=`<div class="text-amber-300 text-sm mb-4">No script passed every check, so nothing was delivered. Problems found:<ul class="list-disc ml-5 mt-1">${(data.problems||[]).map(p=>`<li>${esc(p)}</li>`).join("")}</ul>Try again or adjust the brand rules.</div>`; }
+    else { $("status").innerHTML=`<div class="text-rose-400 text-sm mb-4">${esc(data.error||"Something went wrong ("+status+")")}</div>`; }
+  }catch(err){ $("status").innerHTML='<div class="text-rose-400 text-sm mb-4">Can\'t reach the server. Check your internet and the Worker URL in Settings.</div>'; }
+  b.disabled=false; b.textContent="Generate verified script";
+};
+
+/* ---- Output actions ---- */
+function toast(m){ const t=document.createElement("div"); t.textContent=m; t.className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-800 border border-violet-500/50"; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); }
+$("copy").onclick=async()=>{ if(!lastPlan) return toast("Generate a script first"); try{ await navigator.clipboard.writeText(plainText(lastPlan)); toast("Script copied"); }catch(e){ toast("Copy not allowed here"); } };
+$("dl").onclick=()=>{ if(!lastPlan) return toast("Generate a script first");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([plainText(lastPlan)],{type:"text/plain"}));
+  a.download=(($("brand").value.trim()||"script")+"-"+$("format").value).replace(/[^\w-]+/g,"-")+".txt"; a.click(); URL.revokeObjectURL(a.href); };
+</script>
+</body>
+</html>
