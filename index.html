@@ -263,7 +263,7 @@ function render(p, checks){
     ${s.on_screen_text?`<p class="text-sm mt-1"><small>On-screen</small> ${esc(s.on_screen_text)}</p>`:""}
     <p class="text-sm mt-1"><small>Lighting</small> ${esc(s.lighting)}</p></div>`).join("");
   const sec=(h,b)=>`<div class="sec"><h4>${h}</h4><p>${esc(b)}</p></div>`;
-  return `<div class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-3 py-1 mb-5">Verified: timing, hook, hashtags, banned words and language passed${checks&&checks.attempts>1?` (attempt ${checks.attempts})`:""}</div>
+  return `<div class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-3 py-1 mb-5">Verified: timing, hook, hashtags, banned words and language passed${checks&&checks.attempts>1?` (attempt ${checks.attempts})`:""}${checks&&checks.millis?` in ${Math.round(checks.millis/1000)}s`:""}</div>
     ${sec("Hook (0-3s)",p.hook)}
     <div class="sec"><h4>Shots${total?` &middot; ${total}s total`:""}</h4>${shots}</div>
     <div class="sec"><h4>Cast</h4>${p.cast.map(c=>`<p><b>${esc(c.role)}:</b> ${esc(c.look)}</p>`).join("")}</div>
